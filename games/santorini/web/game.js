@@ -39,7 +39,7 @@ async function run(path, body) {
     if (mine !== round) return;
     busy = false;
     render();
-    Site.status(error.message, game && !game.winner && game.turn === "cpu" ? ["Try again", () => run()]
+    Site.status(error.message, game && !game.winner ? ["Try again", () => run("state", {id: game.id})]  // as the server has it
       : !game ? ["Try again", () => start(first)] : null);
   }
 }

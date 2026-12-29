@@ -15,9 +15,11 @@ from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from copies import COOKIE, REMEMBER, Copies
 from games.azul import api as azul
 from games.santorini import api as santorini
 from games.toy_battle import api as toy_battle
+from saves import keepers
 
 ROOT = Path(__file__).parent
 GAMES = {  # name -> (title in the menu, its API), in the menu's order
@@ -31,6 +33,8 @@ for _name in GAMES:
         FILES[f"/{_name}/game.{_kind}"] = ROOT / f"games/{_name}/web/game.{_kind}"
 KINDS = {".css": "text/css", ".js": "text/javascript"}
 MAX_REQUEST = 10_000  # bytes
+COPIES = Copies.from_environment()
+KEEPERS = keepers({name: api for name, (_, api) in GAMES.items()})
 
 
 def fill(template, parts):
@@ -78,9 +82,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send(status, json.dumps(answer).encode(), "application/json", headers)
 
     def do_GET(self):
-        path = self.path.split("?")[0]
+        path, _, query = self.path.partition("?")
         if path == "/":
-            self.send(200, page().encode(), "text/html")
+            elsewhere, value = COPIES.place(self.cookies(), query == "stay")
+            secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
+            headers = [("Set-Cookie", f"{COOKIE}={value}; Path=/; Max-Age={REMEMBER}; HttpOnly; SameSite=Lax{secure}")] if value else []
+            if elsewhere:
+                self.send(302, b"", "text/plain", headers + [("Location", elsewhere)])
+            else:
+                self.send(200, page().encode(), "text/html", headers)
         elif path.strip("/") in GAMES:  # each game had its own address once
             self.send(302, b"", "text/plain", [("Location", "/")])
         elif path in FILES:
@@ -99,7 +109,11 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(size) or b"{}")
             if not isinstance(data, dict):
                 raise ValueError("Expected a JSON object.")
-            status, answer, cookie = GAMES[name][1].post(action, data, self.cookies())
+            cookies = self.cookies()
+            COPIES.playing(cookies)
+            KEEPERS[name].before(action, data, cookies)
+            status, answer, cookie = GAMES[name][1].post(action, data, cookies)
+            KEEPERS[name].after(action, data, cookies, answer, cookie)
         except (ValueError, KeyError, TypeError, IndexError, AttributeError) as error:
             return self.send_json(400, {"error": str(error)})
         except LookupError as error:

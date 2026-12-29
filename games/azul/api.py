@@ -1,5 +1,6 @@
 """What the website can ask of Viridis Tiles: one function per request, listed in ROUTES."""
 import copy
+import pickle
 import signal
 import threading
 import time
@@ -191,6 +192,34 @@ def hint(data):
 
 ROUTES = {"new": new_game, "state": get_state, "move": move, "computer": computer,
           "hint": hint, "undo": undo, "review": rate_move}
+CHANGES = ("new", "move", "computer", "undo")  # requests after which a game is saved (saves.py)
+
+
+def saved_key(data, cookies, answer=None, cookie=None):
+    return str((answer or {}).get("id") or data.get("id") or "")
+
+
+def has(key):
+    with lock:
+        return key in sessions
+
+
+def pack(key):
+    with lock:
+        session = sessions.get(key)
+        return pickle.dumps((session.game, session.moves)) if session else None
+
+
+def unpack(key, content):
+    session = Session()
+    session.game, session.moves = pickle.loads(content)
+    with lock:
+        close(key)
+        while len(sessions) >= MAX_GAMES:
+            close(next(iter(sessions)))
+        sessions[key] = session
+
+
 CONFIG = {}  # nothing the page needs to know beforehand
 reviewers = None  # set by start()
 

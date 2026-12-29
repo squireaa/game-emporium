@@ -20,6 +20,8 @@ Settings are remembered for each game. Santorini can also be played in the termi
 ## Files
 
 - `server.py`: the web server, for all games
+- `saves.py`: saves games in a database, when the site is online
+- `copies.py`: which copy of the site a visitor plays on, when there are several online
 - `web/`: what the games share: the page (`index.html`), the layout of a game (`game.html`), style and script
 - `games/<name>/`: one game: rules, computer player (`ai.py`), requests (`api.py`), and in `web/`
   its board, its colors, and the options and rules text it adds to the page
@@ -31,8 +33,13 @@ Settings are remembered for each game. Santorini can also be played in the termi
 
 ## Putting it online
 
-The `Dockerfile` runs the site on Google Cloud Run, with one worker to suit one processor core. Without
-it, set `HOST=0.0.0.0` (`PORT` is read too). This is a small hobby server: no accounts and no rate
+`./deploy.sh PROJECT` puts the site on Google Cloud Run (`Dockerfile`), as five copies with an address each.
+Everyone uses the first one's link. Once three people are playing there, newcomers are sent on to the next
+copy, and a cookie brings them back to it (`copies.py`). Copies that nobody uses go to sleep. Games are saved
+in a Firestore database after every move and kept for 7 days, because Google may replace a copy at any time
+(`saves.py`).
+
+Elsewhere, set `HOST=0.0.0.0` (`PORT` is read too). This is a small hobby server: no accounts and no rate
 limits, and one visitor's computer turn can use every processor core for up to 60 seconds.
 
 ## Colors

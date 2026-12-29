@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import multiprocessing
 import os
+import pickle
 import secrets
 import threading
 from concurrent.futures import ProcessPoolExecutor
@@ -187,6 +188,45 @@ def play(sid, data):
 
 HANDLERS = {"state": get_state, "move": play, "new": new_game, "undo": undo,
             "reply": get_reply, "hint": get_hint, "review": get_review}
+
+
+CHANGES = ("new", "move", "undo", "reply")  # requests after which a game is saved (saves.py)
+
+
+def saved_key(data, cookies, answer=None, cookie=None):
+    return cookie[1] if cookie else cookies.get(COOKIE, "")
+
+
+def has(key):
+    with LOCK:
+        return key in GAMES
+
+
+def pack(key):
+    with LOCK:
+        if key not in GAMES:
+            return None
+        return pickle.dumps((GAMES[key], TURNS.get(key), key in UNSTARTED))  # together: they share parts
+
+
+def unpack(key, content):
+    game, turn, unstarted = pickle.loads(content)
+    with LOCK:
+        old = GAMES.pop(key, None)
+        while len(GAMES) >= MAX_GAMES:
+            oldest = next(iter(GAMES))
+            del GAMES[oldest]
+            TURNS.pop(oldest, None)
+            UNSTARTED.discard(oldest)
+        GAMES[key] = game
+        TURNS.pop(key, None)
+        UNSTARTED.discard(key)
+        if turn:
+            TURNS[key] = turn
+        if unstarted:
+            UNSTARTED.add(key)
+    if old:
+        ADVISER.cancel(old)
 
 
 def start(workers=None):

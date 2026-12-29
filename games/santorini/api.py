@@ -1,4 +1,5 @@
 """What the website can ask of Santorini. All rules come from santorini.py."""
+import pickle
 import secrets
 import threading
 import time
@@ -197,6 +198,44 @@ def act(path, data, game, seconds):
     stop_review(game)
     # The computer replies separately (/api/cpu) so you can see your own move.
     return state(data["id"], game)
+
+
+CHANGES = ("new", "place", "turn", "cpu", "undo")  # requests after which a game is saved (saves.py)
+WORK = {"lock": None, "hint": None, "review": None, "search": None}  # what is under way isn't saved
+
+
+def saved_key(data, cookies, answer=None, cookie=None):
+    return str((answer or {}).get("id") or data.get("id") or "")
+
+
+def has(key):
+    with lock:
+        return key in games
+
+
+def pack(key):
+    with lock:
+        game = games.get(key)
+    if game is None:
+        return None
+    with game.lock:
+        return pickle.dumps({**vars(game), **WORK})
+
+
+def unpack(key, content):
+    game = Game()
+    vars(game).update(pickle.loads(content), lock=threading.Lock())
+    with lock:
+        old = games.pop(key, None)
+        while len(games) >= MAX_GAMES:
+            games.pop(next(iter(games)))
+        games[key] = game
+    if old:
+        stop_hint(old)
+        stop_review(old)
+        search = old.search
+        if search:
+            search.deadline = 0
 
 
 CONFIG = {}  # nothing the page needs to know beforehand
