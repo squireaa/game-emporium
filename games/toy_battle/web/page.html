@@ -1,0 +1,25 @@
+<!-- part: themes -->
+<option value="field">Field</option><option value="dark">Dark</option><option value="light">Light</option>
+<!-- part: options -->
+<label class="setting" id="fieldsetting">Field board <input type="checkbox" id="fieldboard"></label>
+<div class="segment" id="mode" role="group" aria-label="Rules version (switching leads to a new game)"><button value="or" title="Each turn, either draw 2 or play a piece. For a new game.">Draw 2 or play</button><button value="then" title="Draw 1 at the start of every turn, then play. For a new game.">Draw 1 + play</button></div>
+<!-- part: main -->
+<section class="hand" id="foe" role="img"></section>
+<section class="panel board" id="board" aria-label="Board"><svg class="scene" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<path class="bank" d="M0 44.6C12 42.6 22 46.4 34 44.8S56 43 68 45 90 45.6 100 43.8V55C90 56.8 80 54 68 55.8S46 57 34 55.4 12 54 0 56z"/>
+<path class="river" d="M0 45.6C12 43.6 22 47.4 34 45.8S56 44 68 46 90 46.6 100 44.8V54C90 55.8 80 53 68 54.8S46 56 34 54.4 12 53 0 55z"/></svg>
+<section class="player p1" aria-label="Computer: stars"><h2>CPU</h2><b id="s1"></b><div class="pips" id="b1"></div></section><small class="stock p1" id="i1"></small>
+<section class="player p0" aria-label="You: stars"><h2>You</h2><b id="s0"></b><div class="pips" id="b0"></div></section><small class="stock p0" id="i0"></small>
+</section>
+<section class="hand" id="hand" aria-label="Your hand"></section>
+<!-- part: rules -->
+  <p>There are two versions, and the switch starts a new game. The hand limit is 8 in both.</p>
+  <p><b>Draw 1 + play:</b> you draw 1 automatically each turn, then play 1 piece. When your deck runs out, keep playing with what you have left. If nothing fits, your turn passes. The game ends when nobody can play.</p>
+  <p><b>Draw 2 or play:</b> each turn, either draw 2 or play 1 piece. The game ends as soon as someone can do neither, and that player loses if the stars are level.</p>
+  <p>Play next to your castle 🏰 (at the bottom) or along an unbroken chain of your pieces from it. Yours are orange, the computer's are blue. Take an enemy spot with a strictly higher number; the Ducky (?) can take any enemy, and any enemy can take it. You can always cover your own pieces. The strip under a piece shows the number and owner of the piece it covers, and … means there are more. Point at a stack, or tap it, to see all of it.</p>
+  <p>Landing on a <b>brown</b> square lets you return one of your other pieces on the board to your hand, if you have room.</p>
+  <p>In review mode, everything you do in one turn, such as a Soldier and the piece after it, counts as one move with one grade. It judges the choice, not the luck that followed. Hints and reviews only use what you can see.</p>
+  <p>Spots are named by row, A to G from your castle upwards, and numbered from left to right.</p>
+  <p>Hold every spot around a plot to keep its stars for good.</p>
+  <p><b>Win</b> by reaching the enemy castle 🏰 or collecting 7 stars. If the game ends any other way, most stars wins.</p>
+  <dl id="units"></dl>

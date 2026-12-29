@@ -1,0 +1,141 @@
+/* Toy Skirmish: its colors, its board and its hands. */
+/* Flat, square and heavy: slabs of color on bordered panels. Dark is soft charcoal, not black. */
+:root{--page:#22262a;--panel:#2d3236;--edge:#474e54;--ink:#d5dade;--dim:#98a2aa;--field:#363d40;--path:#5a646b;--slot:#262b2e;--earth:#4d3a2b;--earth-edge:#8a6547;
+ --block:#3b434a;--block-ink:#e3e7ea;--go:#4cc774;--you:#e07b28;--foe:#4a78d0;--face0:#f3dfca;--face1:#d5def2;
+ --hint:#e3172f;--board:var(--panel);--rim:var(--path);color-scheme:dark}
+[data-theme=light]{--page:#dcdfdc;--panel:#f1f3f0;--edge:#c0c7c1;--ink:#22282a;--dim:#5a656a;--field:#dfe5de;--path:#a3ada5;--slot:#fafbf9;--earth:#cdb198;--earth-edge:#8a6547;
+ --block:#22282a;--block-ink:#fff;--go:#168a42;--you:#d96f1a;--foe:#2f60bd;--face0:#ffeedd;--face1:#e3eafb;color-scheme:light}
+[data-theme=field]{--page:#b4d694;--panel:#f1f6e8;--edge:#7ea35f;--ink:#1f2c1b;--dim:#52624a;--field:#ffffff24;--path:#ead6a2;--slot:#d9d4c5;--rim:#8b8571;
+ --block:#2f4a2c;--block-ink:#f1f6e8;--go:#0c6b33;--you:#e07b28;--foe:#3566c4;--face0:#ffeedd;--face1:#e3eafb;--earth:#a0714a;--earth-edge:#694426;
+ --board:#8fc466;color-scheme:light}
+body{--h:clamp(40px,7dvh,84px);-webkit-tap-highlight-color:transparent;--board-min:480px;
+ --ui-page:var(--page);--ui-card:var(--panel);--ui-edge:var(--edge);--ui-ink:var(--ink);--ui-dim:var(--dim);--ui-go:var(--go);--ui-go-ink:#fff;
+ --ui-hint:var(--hint);--ui-hint-ink:#fff;--ui-status:var(--block);--ui-status-ink:var(--block-ink);--ui-mine:var(--you);--ui-theirs:var(--foe)}
+[data-theme=dark] body{--ui-go-ink:#08200f}
+main button{border:0;background:none;padding:0}
+#detail{display:none}
+.panel{background:var(--panel);border:2px solid var(--edge);border-radius:8px}
+/* On the board: hand and deck counts to the left of each castle, and the stars so far. Those are upright
+   bars in the green at the right, or on boards too narrow for that, small boxes to the right of the castles.
+   Beside the castles they fit between the board's edge and the outer path, where no piece ever comes. */
+.player,.stock{position:absolute;height:calc(8% - 12px);max-width:190px;margin-inline:auto;pointer-events:none;
+ --outer:calc(10% + var(--s)*.5 + 12px);--inner:calc(50% + min(var(--s)*.95,9.5cqw) + 12px)}
+.player{left:var(--inner);right:var(--outer)}.stock{left:var(--outer);right:var(--inner)}
+.p1:is(.player,.stock){--c:var(--foe);top:4px}.p0:is(.player,.stock){--c:var(--you);bottom:4px}
+.player{padding:0 8px;background:var(--panel);border:1px solid var(--edge);border-left:6px solid var(--c);border-radius:6px;
+ display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:2px 6px;overflow:hidden}
+.player h2{font-size:clamp(11px,2.2cqh,15px);line-height:1.15}.player b{font-size:clamp(12px,2.5cqh,18px);font-weight:800;line-height:1.15;white-space:nowrap}
+.pips{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.pips i{height:clamp(4px,1.1cqh,9px);border-radius:2px;background:var(--slot);border:1px solid var(--edge);transition:background .3s}
+.pips i.on{background:var(--c);border-color:var(--c)}
+@container(max-width:640px){.player{padding:0 5px;border-left-width:5px;column-gap:3px}.player h2{font-size:11px}.player b{font-size:12px}}
+@container(max-width:500px){.player{grid-template-columns:1fr;row-gap:0}.player h2{display:none}.player b{text-align:center;font-size:11px;line-height:12px;height:12px}.pips{gap:2px}}
+.stock{display:flex;flex-wrap:wrap;gap:0 10px;align-content:center;justify-content:center;font-size:clamp(10.5px,2cqh,14px);font-weight:700;line-height:1.2;opacity:.8;white-space:nowrap}
+/* --m: the green outside the map. */
+@container(min-width:720px){
+ .map{--m:max(0px,(100cqw - 120cqh)/2)}
+ .player{--w:28px;left:auto;right:calc(4px - var(--m));width:var(--w);height:auto;max-width:none;margin:0;padding:5px 0 7px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--edge);border-top:6px solid var(--c)}
+ .player.p1{top:2.5cqh}.player.p0{bottom:2.5cqh}
+ /* Yours is the computer's upside down: the name and the count are at the bottom. */
+ .player.p0{flex-direction:column-reverse;border-top:1px solid var(--edge);border-bottom:6px solid var(--c)}
+ .player h2{font-size:11px}
+ .player b{font-size:12px;letter-spacing:-.5px}
+ .pips{display:flex;flex-direction:column-reverse;gap:3px}  /* fills from the bottom */
+ .pips i{width:9px;height:clamp(12px,3.1cqh,26px)}
+}
+@container(min-width:720px) and (min-aspect-ratio:1.4){
+ .player{--w:clamp(40px,var(--m)*.42,52px);right:calc((var(--m) - var(--w))/2 - var(--m));padding:7px 0 9px;gap:5px}
+ .player h2{font-size:clamp(12px,2cqh,15px)}
+ .player b{font-size:clamp(14px,2.2cqh,17px);letter-spacing:0}
+ .pips i{width:calc(var(--w)*.26)}
+}
+.node .badge{position:absolute;z-index:3;top:-11px;right:-11px;min-width:26px;height:26px;border-radius:13px;font-size:14px;border:2px solid #fff}
+/* The suggested move. Red wins over every other outline. */
+.node.hint{box-shadow:0 0 0 2px #fff,0 0 0 8px var(--hint)!important;z-index:2}
+.hand button.hint{box-shadow:0 0 0 2px #fff,0 0 0 7px var(--hint)!important}
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-width:0;min-height:0}
+.board{position:relative;background:var(--board);min-height:0;container-type:size;display:grid;place-items:center}
+/* --s is a board tile: as big as the board panel allows. */
+.map{--s:min(11.6cqh,12cqw);position:relative;width:min(100cqw,120cqh);height:100cqh}
+.scene{display:none;border-radius:6px}[data-theme=field] .scene{display:block}
+.river{fill:#6fb7dd}.bank{fill:#dcc98f}
+.board svg:not(.badge svg){position:absolute;inset:0;width:100%;height:100%}
+polygon{fill:var(--field);transition:fill .4s}
+polyline{fill:none;stroke:var(--path);stroke-width:10;vector-effect:non-scaling-stroke}
+polygon.own0{fill:color-mix(in srgb,var(--you) 50%,transparent)}polygon.own1{fill:color-mix(in srgb,var(--foe) 50%,transparent)}
+.node,.worth{position:absolute;transform:translate(-50%,-50%)}
+/* --k strips make a spot taller: downwards, or upwards in the bottom row. */
+.node{--strip:calc((var(--s) - 6px)*.3 + 3px);--k:0;transform:translate(-50%,calc(var(--s)*-.5))}
+.node.low{transform:translate(-50%,calc(var(--s)*-.5 - var(--strip)*var(--k)))}
+.row{position:absolute;left:1.9%;transform:translate(-50%,-50%);font-size:12px;font-weight:800;opacity:.6;pointer-events:none}
+.star::before{content:"⭐ "}
+.worth{display:flex;align-items:center;gap:3px;font-size:calc(var(--s)*.25);font-weight:800;transition:opacity .3s;pointer-events:none}
+.node{width:var(--s);height:calc(var(--s) + var(--strip)*var(--k));border-radius:8px;background:var(--slot);border:3px solid var(--rim);display:grid;place-items:center}
+.outpost{background:var(--earth);border-color:var(--earth-edge)}
+.nest{width:min(calc(var(--s)*1.9),19cqw);font-size:calc(var(--s)*.5);line-height:1}.nest i{font-style:normal}
+.nest.p0{background:var(--you);border-color:var(--you)}.nest.p1{background:var(--foe);border-color:var(--foe)}
+.node.last{box-shadow:0 0 0 3px var(--panel),0 0 0 7px var(--ink)}
+.node.ok{border-color:var(--go);box-shadow:0 0 0 5px var(--go);cursor:pointer}
+.node.ok:not(.nest):not(:has(.tile)){background:color-mix(in srgb,var(--go) 28%,var(--slot))}
+.node.ok:hover,.node.over{box-shadow:0 0 0 9px var(--go)}
+.picking .node:not(.ok)>*{opacity:.45}
+.tile{display:grid;grid-template-rows:minmax(0,1fr) 30%;border-radius:6px;overflow:hidden;background:var(--c);color:#fff;font-weight:800;line-height:1;place-items:center;border:3px solid var(--c)}
+.tile span{width:100%;height:100%;display:grid;place-items:center;border-radius:3px;background:var(--face)}
+.tile em{font-style:normal}
+.t0{--c:var(--you);--face:var(--face0);color:#1c0e02}.t1{--c:var(--foe);--face:var(--face1)}
+.node .tile{position:absolute;inset:-3px -3px auto;height:var(--s);border-radius:8px;font-size:calc(var(--s)*.25);animation:land .22s ease-out}
+.node .tile span{font-size:calc(var(--s)*.46)}
+@keyframes land{from{transform:translateY(-16px) scale(1.12);opacity:0}}
+@keyframes deal{from{transform:translateY(20px);opacity:0}}
+.hand{display:flex;justify-content:center;gap:10px;height:var(--h)}
+.hand .tile{flex:1 1 0;min-width:0;max-width:280px;height:100%;grid-template:minmax(0,1fr)/minmax(0,1fr) 34%;font-size:calc(var(--h)*.42);animation:deal .2s;transition:transform .1s}
+.hand .tile{container-type:inline-size}  /* a full hand has narrow tiles: smaller faces */
+.hand .tile span{font-size:min(calc(var(--h)*.6),58cqw)}.hand .tile em{font-size:min(calc(var(--h)*.42),40cqw)}
+.hand .tile:hover:not(:disabled){box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--ink)}
+.hand .tile.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--page),0 0 0 7px var(--go)!important}
+.hand button:disabled{opacity:.45}
+.hand .draw{flex:0 1 150px;min-width:58px;border-radius:6px;background:var(--block);color:var(--block-ink);border:2px solid var(--edge);font-weight:800;font-size:clamp(12px,calc(var(--h)*.27),19px);line-height:1.15}
+.hand .draw:hover:not(:disabled){border-color:var(--ink)}.hand small{font-size:.75em;font-weight:600;opacity:.8}
+/* The computer's hand: the same tiles as yours, with the faces left blank. */
+#foe{pointer-events:none}#foe .tile{animation-name:deal-down}
+#foe .tile span{background:repeating-linear-gradient(135deg,var(--face) 0 9px,color-mix(in srgb,var(--face) 86%,var(--c)) 9px 18px)}
+#foe .draw{display:grid;place-content:center;text-align:center}
+@keyframes deal-down{from{transform:translateY(-20px);opacity:0}}
+/* A stack: the top tile, then one strip per covered piece, each as tall as the tile's number. */
+.under{position:absolute;left:-3px;right:-3px;top:calc(var(--s) - 3px);border-radius:0 0 8px 8px;overflow:hidden}
+.under i{height:var(--strip);display:grid;place-items:center;font:800 calc(var(--s)*.25)/1 system-ui,sans-serif;background:var(--c);border-top:2px solid var(--page)}
+.under .t1{color:#fff}
+.under .more{--c:var(--block);color:var(--block-ink)}
+.stacked .tile{border-radius:8px 8px 0 0!important}
+#peek{position:absolute;z-index:5;display:none;gap:5px;padding:9px 11px;pointer-events:none;border-color:var(--ink);box-shadow:0 6px 20px #0007;font-size:13px;font-weight:700;white-space:nowrap}
+#peek.show{display:grid}#peek>div{display:flex;align-items:center;gap:9px}
+#peek .tile{width:36px;height:42px;flex:none;font-size:11px;border-width:2px}#peek .tile span{font-size:18px}
+#peek small{color:var(--dim);font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:14px;margin:14px 0;align-items:center}
+dt{width:46px;height:54px;font-size:13px}dt span{font-size:22px}dd{margin:0}
+@media(max-aspect-ratio:1/1){
+ body{--h:calc(clamp(40px,6.5dvh,64px) + 31px)}main{gap:8px}polyline{stroke-width:7}
+ .hand{gap:6px}.hand .tile{grid-template:minmax(0,1fr) 36%/minmax(0,1fr)}.hand .tile span{font-size:min(calc(var(--h)*.45),78cqw)}.hand .tile em{font-size:min(calc(var(--h)*.3),70cqw)}#peek{font-size:12px;padding:7px 8px}#peek>div{gap:7px}
+}
+
+/* ---- Unified colors (see web/site.css): the gray board ---- */
+:root[data-look=new][data-theme]{--page:var(--u-page);--panel:var(--u-card);--edge:var(--u-edge);--ink:var(--u-ink);--dim:var(--u-dim);--field:var(--u-well);--path:#66717a;--slot:var(--u-deep);
+  --earth:#59636b;--earth-edge:#98a3ab;--block:var(--u-block);--block-ink:var(--u-ink);--go:var(--u-can);--you:var(--u-you);--foe:var(--u-foe);--face0:#ffe9d3;--face1:#dfe8fa;
+  --hint:var(--u-hint);--board:var(--u-card);--rim:#7f8a93}
+:root[data-look=new][data-theme=light]{--path:#a3abb2;--earth:#b3bac0;--earth-edge:#69737b;--rim:#828c94}
+[data-look=new] .star::before{content:"★ "}
+[data-look=new] :is(.stock,.row){opacity:1}
+[data-look=new] .pips i:not(.on){border-color:var(--u-line)}
+[data-look=new] .node.hint{box-shadow:0 0 0 3px var(--u-shade),0 0 0 9px var(--hint)!important}
+[data-look=new] .hand button.hint{box-shadow:0 0 0 3px var(--u-shade),0 0 0 8px var(--hint)!important}
+[data-look=new] .node.last{box-shadow:0 0 0 3px var(--u-shade),0 0 0 7px var(--u-last)}
+/* "Field board": the meadow and its river back, on the board alone. The marks get edges that show on grass. */
+:root:not([data-look=new]) #fieldsetting{display:none}
+[data-look=new] .meadow .board{--board:#8fc466;--field:#ffffff24;--path:#ead6a2;--slot:#d9d4c5;--rim:#7d7765;--earth:#a0714a;--earth-edge:#694426;
+  --panel:#f1f6e8;--edge:#7ea35f;--u-line:#6d8757;--ink:#1f2c1b;--dim:#4a5a42;--go:#14351c;--u-last:#1d4fb0;color:var(--ink)}
+[data-look=new] .meadow .scene{display:block}
+[data-look=new] .meadow .board .star::before{content:"⭐ "}
+[data-look=new] .meadow .node.hint{box-shadow:0 0 0 3px #1c0e02,0 0 0 9px var(--hint),0 0 0 11px #1c0e02!important}
+[data-look=new] .meadow .node.last{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--u-last)}
+:root[data-look=new] .meadow .board{--hint:#ffb35c}

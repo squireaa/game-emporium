@@ -1,0 +1,54 @@
+<div class="app">
+<aside id="side" aria-label="Game controls">
+  <select id="game" aria-label="Game">{{games}}</select>
+  <div class="buttons"><button id="new">New game</button><button id="undo" disabled title="Take back your last move and the computer's reply">Undo</button><button id="help">Rules</button><button id="more" aria-expanded="false">More</button></div>
+  <div id="settings">
+    <label class="setting">Thinking time <select id="think">
+      <option value="0.5">Half a second</option><option value="1">1 second</option><option value="2">2 seconds</option>
+      <option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option>
+      <option value="20">20 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+    <label class="setting">Theme <select id="theme">{{themes}}</select></label>
+    <label class="setting" title="The same grays, orange and blue in every game. Off: each game's original colors.">Unified colors <input type="checkbox" id="unified"></label>
+    <!-- What differs between games: room for two rows, so that everything else stays in place. -->
+    <div id="options">
+      <label class="setting" id="colorsetting">Colors <select id="colors">{{colors}}</select></label>
+      {{options}}
+    </div>
+  </div>
+  <section id="status"><span id="message" role="status">Loading…</span><button id="action" hidden></button></section>
+  <section class="card" id="history"><h2>History</h2><div class="log" id="log"></div></section>
+</aside>
+<div id="middle">
+  <main>{{main}}</main>
+  <div id="over" hidden><section class="card" role="region" aria-label="Game over">
+    <small>Game over</small><h2 id="winner"></h2><p id="result"></p>
+    <button id="again">Play again</button><button id="look">View board</button>
+  </section></div>
+  <div id="starter" hidden><section class="card" role="group" aria-labelledby="starting">
+    <small>New game</small><h2 id="starting">Who goes first?</h2>
+    <button value="human">Player first</button><button value="cpu">Computer first</button><button value="random">Random</button>
+    <button id="keep">Back to the game</button>
+  </section></div>
+</div>
+<div id="bar" role="img" title="How the game stands. Fuller is better for you."><div id="fill"></div></div>
+<aside id="engine" aria-label="Hints and review">
+  <div class="modes"><button id="hints" aria-pressed="false">Show hints</button><button id="review" aria-pressed="false">Review mode</button></div>
+  <section class="card" id="hintpanel" aria-label="Hints" hidden>
+    <div class="top"><span id="eval"></span><span id="depth"></span></div>
+    <div id="best"></div><div id="others"></div>
+  </section>
+  <section class="card" id="verdict" role="status" aria-label="Your last move" hidden></section>
+  <div id="detail"></div>
+  {{extra}}
+</aside>
+<dialog id="rules">
+  <h2>How to play</h2>
+  {{rules}}
+  <p><b>Show hints</b> marks the best move it has found, and updates it every 0.75 seconds for up to 15 seconds.</p>
+  <p><b>Review mode</b> grades each of your moves by how much of your chance to win it gave up against the best move: ★ best (nothing), 👍 great (up to 2 points), ✓ good (5), ?! inaccuracy (10), ? mistake (20) or ?? blunder (more).</p>
+  <p><b>Undo</b> takes back your last move and the computer's reply. Press it again to go back further.</p>
+  <p><b>Thinking time</b> is the longest the computer takes for a turn. More time makes it stronger.</p>
+  <button id="close">Close</button>
+</dialog>
+<script type="application/json" id="config">{{config}}</script>
+</div>

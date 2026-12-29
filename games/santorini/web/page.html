@@ -1,0 +1,20 @@
+<!-- part: themes -->
+<option value="light">Light</option><option value="dark">Dark</option>
+<!-- part: colors -->
+<option value="viridis">Viridis</option><option value="cividis">Cividis</option><option value="plasma">Plasma</option><option value="magma">Magma</option><option value="gray">Grayscale</option><option value="island">Island</option>
+<!-- part: options -->
+<label class="setting" id="domesetting">Domes <select id="dome"><option value="navy">Navy</option><option value="pinwheel">Pinwheel</option><option value="yellow">Yellow</option></select></label>
+<!-- part: extra -->
+<ul id="legend" aria-label="Height colors"><li>0</li><li>1</li><li>2</li><li>3</li><li>Dome</li></ul>
+<!-- part: main -->
+<div id="stage">
+  <div class="player"><span class="face cpu"></span>Computer<span class="tag" id="cputag"></span></div>
+  <div id="board"></div>
+  <div class="player"><span class="face human"></span>You<span class="tag" id="youtag"></span></div>
+</div>
+<!-- part: rules -->
+  <p>Each player first places two workers. Then, each turn, move one worker one square in any direction and build one level next to it.</p>
+  <p>You can climb one level at a time, and go down any number. A fourth level is a dome, which closes the square.</p>
+  <p><b>Win</b> by moving up onto level 3. If you cannot move and build, you lose. There are no god powers.</p>
+  <p>Until you build, you can cancel your move: click the worker again, press Escape, or use the Cancel button.</p>
+  <p>A score of +1.0 is worth about one level of height. "Already lost" in a review means no move could have saved the game.</p>

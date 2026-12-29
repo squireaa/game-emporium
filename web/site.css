@@ -1,0 +1,146 @@
+/* Shared by every game: the page layout, the controls on the left, and the balance bar, hints and review on the right.
+   Each game's own game.css gives the --ui colors their values, and styles its board. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{--ui-radius:8px;margin:0;height:100dvh;padding:12px;overflow:hidden;background:var(--ui-page);color:var(--ui-ink);font:15px/1.4 system-ui,sans-serif}
+.app{--col:236px;--gap:12px;height:100%;display:grid;grid-template-columns:var(--col) minmax(0,1fr) 14px var(--col);grid-template-rows:minmax(0,1fr);gap:var(--gap)}
+main{min-width:0;min-height:0}
+#middle{position:relative;min-width:0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* In the middle, over a faded board: the result of a game, and who goes first in the next one. */
+#middle main{transition:opacity .4s}
+#middle:has(>#over:not([hidden])) main{opacity:.55}
+#middle:has(>#starter:not([hidden])) main{opacity:.4}
+:is(#over,#starter){position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:12px}
+:is(#over,#starter) section{width:min(100%,340px);padding:22px 24px;text-align:center;border-width:2px;border-radius:14px;box-shadow:0 12px 40px #0006;animation:appear .3s ease-out}
+:is(#over,#starter) small{color:var(--ui-dim);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+:is(#over,#starter) h2{font-size:28px;line-height:1.2;margin:4px 0 6px}
+#over p{margin:0 0 16px}#starter h2{font-size:25px;margin-bottom:16px}
+:is(#over,#starter) button{display:block;width:100%;font:600 14px/1.3 system-ui,sans-serif;padding:8px;border:1px solid transparent;border-radius:6px;background:none;color:inherit}
+#over #again,#starter button[value]{font-size:17px;font-weight:700;padding:11px;margin-bottom:8px}
+#over #again{background:var(--ui-go);color:var(--ui-go-ink);margin-bottom:6px}
+#starter button[value]{background:var(--ui-page);border-color:var(--ui-dim)}
+:is(#over,#starter) button:hover{border-color:var(--ui-ink)}
+#starter button[value]:is(:hover,:focus-visible){background:var(--ui-go);color:var(--ui-go-ink)}
+/* Before the first game there is nothing to tell yet. */
+.app:has(#starter:not([hidden]) #keep[hidden]) #log{visibility:hidden}
+@keyframes appear{from{transform:scale(.94);opacity:0}}
+#side,#engine{display:flex;flex-direction:column;gap:9px;min-height:0;overflow-y:auto;scrollbar-width:thin}
+#side>*,#engine>*{flex:none}
+h2{font-size:15px;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--ui-ink);outline-offset:2px}
+:is(#side,#engine) :focus-visible{outline-offset:-3px}
+.card{background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:var(--ui-radius);padding:9px 12px}
+
+:is(#side,#engine) button,#side select,dialog button{font:600 14px/1.3 system-ui,sans-serif;color:inherit;background:var(--ui-card);border:1px solid var(--ui-edge);border-radius:6px;padding:7px 8px;min-width:0}
+#side select{cursor:pointer}
+:is(#side,#engine) button:hover:not(:disabled),#side select:hover{border-color:var(--ui-ink)}
+:is(#side,#engine) button:disabled{opacity:.5}
+#side #game{font-size:19px;font-weight:800;padding:7px 8px}
+.buttons{display:grid;grid-template-columns:auto auto auto;gap:7px}
+#side #more{display:none}
+#settings,#options{display:flex;flex-direction:column;gap:6px}
+#options{min-height:68px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#side .setting select{padding:4px 6px;width:124px}
+.setting{cursor:pointer}.setting input{cursor:pointer;width:18px;height:18px;margin:0;accent-color:var(--ui-go)}
+.modes,.segment{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+/* A choice that starts a new game. */
+.segment{gap:0}
+#side .segment button{font-size:13px}
+#side .segment button:first-child{border-radius:6px 0 0 6px;border-right:0}
+#side .segment button:last-child{border-radius:0 6px 6px 0}
+#side .segment [aria-pressed=true]{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-page)}
+#engine #hints[aria-pressed=true]{background:var(--ui-hint);border-color:var(--ui-hint);color:var(--ui-hint-ink)}
+#engine #review[aria-pressed=true]{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-page)}
+
+#status{background:var(--ui-status);color:var(--ui-status-ink);border-radius:var(--ui-radius);padding:10px 12px;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px}
+#side #action{background:var(--ui-go);border-color:var(--ui-go);color:var(--ui-go-ink)}
+#side #action.hint{box-shadow:0 0 0 2px #fff,0 0 0 6px var(--ui-hint)}
+#detail{color:var(--ui-dim);font-size:13px}#detail:empty{display:none}
+
+/* ---- hints and review ---- */
+#hintpanel{min-height:126px}
+#hintpanel .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:30px}
+#eval{font-size:21px;font-weight:700;white-space:nowrap}
+#depth{color:var(--ui-dim);font-size:12.5px;text-align:right}
+#best{font-size:14px;font-weight:600;min-height:1.4em}
+#others{color:var(--ui-dim);font-size:13px;margin-top:3px}
+#others>div{display:flex;justify-content:space-between;gap:8px}
+.stale{opacity:.45}
+#verdict{border-left:8px solid var(--grade,var(--ui-edge));font-size:13px;min-height:72px}
+#verdict b{display:flex;align-items:center;gap:7px;font-size:16px}
+#verdict b span:last-child:not(.badge){margin-left:auto}
+#verdict small{display:block;color:var(--ui-dim);font-size:12.5px}
+.badge{flex:none;display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 3px;border-radius:12px;background:var(--grade);color:#fff;font:800 13px/1 system-ui,sans-serif}
+.badge{text-shadow:0 1px 1px #0007}  /* white on the light colors needs an edge */
+.badge svg{width:1.1em;height:1.1em;fill:currentColor;filter:drop-shadow(0 1px .5px #0006)}
+/* Like the move ratings on chess sites: light greens, then yellow, orange and red, all with white symbols. */
+.g-best,.g-great{--grade:#81b64c}.g-good{--grade:#95b776}.g-inaccuracy{--grade:#f7c631}
+.g-mistake{--grade:#ffa459}.g-blunder{--grade:#fa412d}.g-lost{--grade:#8b8987}
+/* The balance bar: your share fills it from the bottom. */
+#bar{position:relative;border-radius:6px;overflow:hidden;background:var(--ui-theirs);border:1px solid var(--ui-edge);visibility:hidden}
+.hinting #bar{visibility:visible}
+#fill{position:absolute;inset:auto 0 0 0;height:var(--share,50%);background:var(--ui-mine);transition:height .4s,width .4s}
+#bar::after{content:"";position:absolute;inset:50% 0 auto 0;border-top:1px dashed #888}
+
+#side #history{flex:1 0 110px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+/* The newest line is at the bottom of the list. The stripe says whose move it was. */
+.log{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;font-size:15.5px;line-height:1.35;margin-top:3px}
+.log div{flex:none;margin:4px 0;padding-left:9px;border-left:4px solid var(--ui-edge)}
+.log .mine{border-color:var(--ui-mine)}.log .theirs{border-color:var(--ui-theirs)}
+
+dialog{background:var(--ui-card);color:var(--ui-ink);border:1px solid var(--ui-edge);border-radius:var(--ui-radius);max-width:560px;width:calc(100% - 24px);padding:20px}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:21px}dialog p{margin:9px 0}
+
+/* Short windows: tighter. */
+@media(max-height:760px){
+  #side,#engine{gap:6px}#status{min-height:92px;padding:7px 11px}:is(#side,#engine) button,#side select{padding-block:5px}#side .setting select{padding-block:2px}
+  #settings,#options{gap:4px}#options{min-height:58px}#hintpanel{min-height:112px;padding-block:6px}
+}
+@media(max-width:1100px){.app{--col:208px;--gap:9px;grid-template-columns:var(--col) minmax(0,1fr) 12px var(--col)}#side .setting select{width:104px}:is(#side,#engine) button{padding-inline:4px;font-size:13px}#side .segment button{font-size:12px}}
+/* Taller than wide: controls and hints go above the board. "More" opens the settings and the history. */
+@media(max-aspect-ratio:1/1){
+  body{height:auto;overflow:auto;padding:8px}
+  .app{height:auto;min-height:calc(100dvh - 16px);gap:7px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 9px minmax(var(--board-min,360px),1fr)}
+  #middle{order:1}#bar{order:0}#engine{order:-1}#side{order:-2}
+  #side,#engine{flex-flow:row wrap;overflow:visible;gap:6px}
+  #side>*,#engine>*{flex:1 1 100%}
+  #side #game{flex:1 1 130px;font-size:16px;padding:5px}
+  .buttons{display:flex;gap:5px;flex:0 1 auto!important}
+  #side #more{display:block}
+  :is(#side,#engine) button,#side select{font-size:13px;padding:5px 8px}
+  #side:not(.open) :is(#settings,#history){display:none}
+  #side.open #history{max-height:180px}
+  #settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px}#options{min-height:0}
+  #status{min-height:44px;padding:6px 10px;font-size:14px;flex-direction:row;align-items:center}
+  #hintpanel,#verdict{flex:1 1 260px!important;min-height:0;padding:5px 10px}
+  #hintpanel .top{min-height:0}#eval{font-size:16px}#others,#detail{display:none}
+  #fill{inset:0 auto 0 0;height:auto;width:var(--share,50%)}
+  #bar::after{inset:0 auto 0 50%;border-top:0;border-left:1px dashed #888}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Unified colors ----
+   One palette for every game: grays, orange and blue. Only the tiles of Viridis Tiles have colors of their own.
+   Orange is you: your pieces, what to do next and the suggested move (a lighter orange). Blue is the computer: its pieces
+   and what it just played (a lighter blue). What you can choose is white on dark, or black on light.
+   A game's game.css says which part of its board gets which. */
+:root[data-look=new]{
+  --u-page:#22262a;--u-card:#2d3236;--u-well:#363d42;--u-deep:#1d2124;--u-edge:#474e54;--u-line:#7f8a93;--u-ink:#e1e5e8;--u-dim:#a9b2b9;--u-block:#3b434a;
+  --u-you:#e8842e;--u-you-ink:#1c0e02;--u-foe:#4a78d0;--u-hint:#ffb35c;--u-last:#86b0ff;--u-can:#f4f6f7;--u-shade:#0f1214;color-scheme:dark}
+:root[data-look=new][data-theme=light]{
+  --u-page:#dfe2e5;--u-card:#f5f6f7;--u-well:#e8eaec;--u-deep:#fdfdfe;--u-edge:#c2c8cd;--u-line:#77818a;--u-ink:#22282c;--u-dim:#505a62;--u-block:#cdd2d7;
+  --u-you:#e07b28;--u-foe:#3a68c0;--u-hint:#b34a00;--u-last:#1d56b8;--u-can:#22282c;--u-shade:#fff;color-scheme:light}
+:root[data-look=new] body{--ui-page:var(--u-page);--ui-card:var(--u-card);--ui-edge:var(--u-edge);--ui-ink:var(--u-ink);--ui-dim:var(--u-dim);
+  --ui-go:var(--u-you);--ui-go-ink:var(--u-you-ink);--ui-hint:var(--u-hint);--ui-hint-ink:var(--u-hint-ink);--ui-status:var(--u-block);--ui-status-ink:var(--u-ink);
+  --ui-mine:var(--u-you);--ui-theirs:var(--u-foe)}
+:root[data-look=new]{--u-hint-ink:#1c0e02}:root[data-look=new][data-theme=light]{--u-hint-ink:#fff}
+/* Controls get a line that stands out from the panel (3:1); panels keep a soft one. */
+[data-look=new] :is(#side,#engine) button,[data-look=new] #side select,[data-look=new] dialog button{border-color:var(--u-line)}
+[data-look=new] :is(#side,#engine) button:disabled{opacity:.6}
+[data-look=new] .stale{opacity:.6}
+/* The hints panel wears the color of the suggested move on the board. */
+[data-look=new] #hintpanel{border-left:8px solid var(--u-hint)}

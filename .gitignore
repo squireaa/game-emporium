@@ -1,0 +1,17 @@
+# Made by the computer, not part of the project
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Keys and passwords (there are none now; this keeps any later ones out)
+.env
+.env.*
+*.pem
+*.key
+
+# The original separate games; the website does not use them
+/azul/
+/santorini2/
+/toy_battle/

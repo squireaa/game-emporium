@@ -1,0 +1,83 @@
+/* Viridis Tiles: its colors and its table. */
+:root { --ink:#20262e; --dim:#5d6874; --page:#dde2e5; --card:#eef1f3; --edge:#c8d0d6; --go:#21918c; --new:#8b5cf6; --hint:#0fb53a; --hint-fill:#2fe05a4d; --hint-hover:#2fe05a80;
+  --bar:#20262e; --bar-ink:#fff; --slot:#98a3ad; --rim:#0007; --ok:#21918c33; --ok-hover:#21918c66; --ghost:9%; color-scheme:light; }
+/* Softened on purpose: gray text on charcoal, never white on black. */
+:root[data-theme=dark] { --ink:#c3c9cf; --dim:#929ba5; --page:#23272c; --card:#2c3137; --edge:#424952; --go:#3a9d97; --new:#8b5cf6; --hint:#45e06f; --hint-fill:#45e06f40; --hint-hover:#45e06f70;
+  --bar:#383f47; --bar-ink:#ccd2d7; --slot:#5d6670; --rim:#ffffff40; --ok:#21918c38; --ok-hover:#21918c70; --ghost:10%; color-scheme:dark; }
+:root[data-theme=dark] .tile:not(.ghost,.empty,.first) { filter:brightness(.92); }
+body { --ui-page:var(--page); --ui-card:var(--card); --ui-edge:var(--edge); --ui-ink:var(--ink); --ui-dim:var(--dim); --ui-go:var(--go); --ui-go-ink:#fff;
+  --ui-hint:var(--hint); --ui-hint-ink:#04210b; --ui-status:var(--bar); --ui-status-ink:var(--bar-ink); --ui-mine:var(--go); --ui-theirs:#4a525b; --board-min:660px; }
+main { container-type:size; overflow:auto; }
+/* --s is the tile size: as big as the room beside the panel allows. */
+#play { --s:clamp(20px,min((100cqw - 196px)/20,(100cqh - 232px)/9.1),72px); --g:4px; min-height:100%; padding:2px; display:flex; flex-direction:column; justify-content:center; gap:12px; }
+/* The expected moves in the hints panel. */
+.next { display:flex; flex-wrap:wrap; gap:3px 8px; } .next span { display:inline-flex; align-items:center; gap:3px; }
+.next i { width:11px; height:11px; border-radius:3px; background:var(--c); border:1px solid var(--rim); }
+#boards button, #table button { font:inherit; }
+#table { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; }
+.source { border:1px solid var(--edge); background:var(--page); border-radius:14px; padding:8px; min-height:calc(var(--s)*2 + 24px);
+  display:flex; flex-wrap:wrap; gap:6px; align-content:center; justify-content:center; }
+.factory { width:calc(var(--s)*2 + 24px); } .source.used { opacity:.4; }
+.source.last { box-shadow:0 0 0 3px var(--go); }
+#center { flex:1 1 100%; min-height:calc(var(--s) + 18px); border-style:dashed; }
+.label { color:var(--dim); font-size:13px; align-self:center; }
+.tile { width:var(--s); height:var(--s); flex:none; border-radius:6px; border:1px solid var(--rim); padding:0; display:grid; place-items:center;
+  font-size:calc(var(--s)*.47); line-height:1; background:var(--c); }
+.tile svg { width:66%; fill:var(--t); opacity:.24; pointer-events:none; } .ghost svg { fill:var(--ink); opacity:.1; }
+.tile svg.lines { width:100%; border-radius:5px; fill:none; stroke:var(--t); stroke-width:.9; opacity:.5; } .ghost svg.lines { stroke:var(--ink); opacity:.12; }
+button.tile:not(:disabled):hover, .tile.picked { box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink); }
+.tile.hint:not(.picked) { box-shadow:0 0 0 1px var(--card),0 0 0 4px var(--hint); }
+.empty { background:none; border:1px dashed var(--slot); }
+.ghost { background:color-mix(in srgb,var(--c) var(--ghost),var(--card)); border:1px solid color-mix(in srgb,var(--ink) 10%,var(--card)); }
+.first { background:var(--card); color:var(--ink); border:2px solid var(--ink); font-weight:700; }
+#boards { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.top { display:flex; justify-content:space-between; align-items:center; }
+.score { font-size:24px; line-height:1.3; font-weight:700; }
+.row { display:grid; grid-template-columns:calc(var(--s)*5 + var(--g)*6) auto; justify-content:space-between; margin-bottom:2px; }
+.line, .wall, .floor { display:flex; gap:var(--g); padding:var(--g); border:0; background:none; border-radius:8px; width:max-content; }
+.line { justify-self:end; }  /* as wide as its spaces: 1, 2, 3, 4, 5 */
+.floor { margin-top:2px; }
+.line.ok, .floor.ok { background:var(--ok); box-shadow:inset 0 0 0 2px var(--go); }
+.line.ok:hover, .floor.ok:hover { background:var(--ok-hover); }
+.line.hint, .floor.hint { background:var(--hint-fill); box-shadow:inset 0 0 0 3px var(--hint); }
+.line.ok.hint:hover, .floor.ok.hint:hover { background:var(--hint-hover); }
+.tile.new { box-shadow:0 0 0 1px var(--card),0 0 0 3px var(--new); }
+.slot > span:last-child { display:block; margin-top:2px; }
+.slot { text-align:center; font-size:12px; color:var(--dim); }
+#bar { display:none; }  /* no balance bar here: it would run through the boards */
+@media (max-aspect-ratio:1/1) { .app { grid-template-rows:auto auto minmax(var(--board-min),1fr); } }
+/* Narrower than tall: one board above the other. */
+@media (max-aspect-ratio:1/1) {
+@container (max-aspect-ratio:1/1) {
+  #play { --s:clamp(19px,min((100cqw - 86px)/10,(100cqh - 290px)/15.2),72px); --g:3px; gap:6px; }
+  #boards { grid-template-columns:1fr; gap:6px; } #boards .card { padding:5px 10px; width:min(100%,var(--s)*10 + 120px); justify-self:center; } .row, .floor { margin:0; } #table { gap:6px; }
+  .source { gap:4px; padding:5px; min-height:calc(var(--s)*2 + 16px); } .factory { width:calc(var(--s)*2 + 16px); }
+  .score { font-size:18px; line-height:1.1; } .slot { font-size:11px; line-height:1.2; }
+}
+@container (min-width:500px) and (max-aspect-ratio:1/1) { #play { --s:clamp(19px,min((100cqw - 86px)/10,(100cqh - 238px)/15.2),72px); } }
+}
+/* Wider than tall: the table at the top, with the hints or review beside it, and the boards below. The computer's
+   board runs on under the hints. Every tile is the same size, on the table and on the boards. */
+@media (min-aspect-ratio:1001/1000) {
+  .app { grid-template-columns:var(--col) minmax(0,1fr) var(--col); }
+  #side { grid-area:1/1; } #middle { grid-area:1/2/2/4; }
+  #engine { grid-area:1/3; align-self:start; max-height:100%; z-index:2; }
+  #play { --s:clamp(20px,min((100cqw - 184px)/20,(100cqh - 428px)/6),84px); justify-content:flex-start; }
+  #table { flex:1; width:calc(100cqw - var(--col) - var(--gap)); align-content:space-evenly; }
+  #table::before { content:""; flex:0 0 100%; order:1; }  /* the center has a line to itself, under the factories */
+  #center { order:2; flex:0 0 auto; max-width:100%; min-width:min(100%,var(--s)*8 + 120px); }
+  .row { margin-bottom:6px; }
+}
+
+/* ---- Unified colors (see web/site.css): grays around the tiles, which are the only other colors on the site ---- */
+:root[data-look=new] { --ink:var(--u-ink); --dim:var(--u-dim); --page:var(--u-well); --card:var(--u-card); --edge:var(--u-edge); --go:var(--u-can); --hint:var(--u-hint);
+  --new:var(--u-last); --slot:var(--u-line); --rim:#fff5; --ghost:26%;
+  --hint-fill:color-mix(in srgb,var(--hint) 24%,transparent); --hint-hover:color-mix(in srgb,var(--hint) 42%,transparent);
+  --ok:color-mix(in srgb,var(--go) 9%,transparent); --ok-hover:color-mix(in srgb,var(--go) 24%,transparent); }
+:root[data-look=new][data-theme=light] { --rim:#0008; --ghost:22%; }
+[data-look=new] .source.last { box-shadow:0 0 0 3px var(--new); }
+[data-look=new] .source.used { opacity:.6; }
+[data-look=new] .tile.hint:not(.picked) { box-shadow:0 0 0 2px var(--u-shade),0 0 0 5px var(--hint); }
+[data-look=new] .tile.new { box-shadow:0 0 0 2px var(--u-shade),0 0 0 4px var(--new); }
+/* Whose board it is. */
+[data-look=new] #boards .p0 { border-left:6px solid var(--u-you); } [data-look=new] #boards .p1 { border-left:6px solid var(--u-foe); }

@@ -1,0 +1,13 @@
+<!-- part: themes -->
+<option value="light">Light</option><option value="dark">Dark</option>
+<!-- part: colors -->
+<option value="bold">Bold</option><option value="classic">Classic</option><option value="viridis">Viridis</option><option value="magma">Magma</option><option value="rainbow">Rainbow</option>
+<!-- part: options -->
+<label class="setting">Symbols on tiles <input type="checkbox" id="symbols"></label>
+<!-- part: main -->
+<div id="play"><section class="card" id="table" aria-label="Table"></section><section id="boards"></section></div>
+<!-- part: rules -->
+  <p>On your turn, take every tile of one color from a factory or the center. A factory's other tiles slide to the center. Put what you took in one of your rows; a row holds a single color, and only a color its wall row still needs. Tiles that don't fit fall to the floor.</p>
+  <p>When all tiles are taken, each full row moves one tile to the wall. It scores 1 point alone, or the length of each horizontal and vertical run it joins. Floor tiles cost the points shown below them. The first player to take from the center goes first next round, but the "1" marker takes a floor space.</p>
+  <p>The game ends after a round in which someone completes a horizontal wall row. Bonuses: 2 per row, 7 per column, 10 for all five tiles of a color. Ties go to whoever has more complete rows.</p>
+  <p>The computer moves before its thinking time is over once it has searched every line to the end of the round.</p>

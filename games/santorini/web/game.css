@@ -1,0 +1,116 @@
+/* Santorini: its colors and its board. */
+  /* Color scales. --h0 to --h4 are the heights, --t0 to --t4 the text on them. On every scale
+     each level is lighter than the last (apart from the island's dome), so it also works in
+     grayscale. Viridis is the starting point; the others change only what they need to. */
+  :root{--h0:#440154;--h1:#3b528b;--h2:#21918c;--h3:#5ec962;--h4:#fde725;--t0:#fff;--t1:#fff;--t2:#111;--t3:#111;--t4:#111;
+    --ink:#2f2d2a;--paper:#f0eeea;
+    /* Marks: the computer's last turn, and hints. Chosen by measurement to differ from each
+       other and from every height color, with normal vision and each type of color blindness. */
+    --last:#d63000;--best:#f5a3f0;
+    --own:#f0eeea8c;--d0:#f0eeea96;--d1:#f0eeea96;--d2:#f0eeea96;--d3:#2f2d2a80;--hover:#f0eeea26;   /* your choices */
+    --grid:#f0eeea24;--rim:#f0eeea4d;
+    --num:#f0eeeae6;--num-bg:#1d12264d;--num-bg-strong:#1d1226b3;
+    --go:#4f7d2f;--go-edge:#38591f;
+    --bg:#e9e7e3;--card:#f7f6f3;--fg:#403d39;--btn:#e0ddd8;--btn-edge:#c0bcb5;--line:#87837c;color-scheme:light}
+  [data-theme=dark]{--bg:#302e2b;--card:#262421;--fg:#dcdad7;--btn:#3d3a37;--btn-edge:#1b1917;--line:#85817b;color-scheme:dark}
+  [data-colors=cividis]{--h0:#00224e;--h1:#434e6c;--h2:#7d7c78;--h3:#bcae6c;--h4:#fee838;--t0:#fff;--t1:#fff;--t2:#111;--t3:#111;--t4:#111;--last:#c41200;--best:#66b2ff}
+  [data-colors=plasma]{--h0:#0d0887;--h1:#7e03a8;--h2:#cc4778;--h3:#f89540;--h4:#f0f921;--t0:#fff;--t1:#fff;--t2:#fff;--t3:#111;--t4:#111;--last:#008000;--best:#a6bcff}
+  [data-colors=magma]{--h0:#1d1147;--h1:#721f81;--h2:#cd4071;--h3:#fd9668;--h4:#fcfdbf;--t0:#fff;--t1:#fff;--t2:#fff;--t3:#111;--t4:#111;--last:#5a5aff;--best:#5cc8ff}
+  [data-colors=gray]{--h0:#2e2e2e;--h1:#606060;--h2:#929292;--h3:#c6c6c6;--h4:#f6f6f6;--t0:#fff;--t1:#fff;--t2:#111;--t3:#111;--t4:#111;--last:#d95c00;--best:#3fa9ff}
+  /* Island colors: grass, terracotta, sandstone, whitewash and a blue dome. Each floor is
+     lighter than the one below. The marks were measured like the ones above: red would
+     vanish on the grass for many color-blind players, so the computer is purple here. */
+  [data-colors=island]{--h0:#476a45;--h1:#cc8f63;--h2:#efd3a6;--h3:#fdfaf2;--h4:#1a56a0;
+    --last:#7a0099;--best:#33adff;
+    --own:#fdfaf2a6;--d0:#fdfaf299;--d1:#14263a80;--d2:#14263a80;--d3:#14263a70;--hover:#fdfaf233;
+    --grid:#fdfaf233;--rim:#14263a33;--t0:#fff;--t1:#111;--t2:#111;--t3:#111;--t4:#fff;
+    --num:#14263a;--num-bg:#fdfaf266;--num-bg-strong:#fdfaf2cc;
+    --go:#1f5f99;--go-edge:#123f69;
+    --bg:#dbe6ec;--card:#f7f5ef;--fg:#2c4052;--btn:#dfe5e6;--btn-edge:#b6c2c7;--line:#738594}
+  [data-theme=dark][data-colors=island]{--bg:#1e2c38;--card:#16222c;--fg:#d5dee4;--btn:#2a3c4a;--btn-edge:#0d161d;--line:#75899a}
+  body{--ui-page:var(--bg);--ui-card:var(--card);--ui-edge:var(--btn-edge);--ui-ink:var(--fg);--ui-dim:var(--fg);--ui-go:var(--go);--ui-go-ink:#fff;
+    --ui-hint:var(--best);--ui-hint-ink:#1c1a18;--ui-status:var(--btn);--ui-status-ink:var(--fg);--ui-mine:var(--paper);--ui-theirs:var(--ink);--board-min:min(100vw,460px)}
+  #board button{border:0;font:inherit}
+  #legend{display:flex;margin:3px 0 0;padding:0;list-style:none;overflow:hidden;border-radius:5px;text-align:center;font-size:14px;font-weight:800}
+  #legend li{flex:1 1 auto;padding:3px 0}
+  #legend li:nth-child(1){background:var(--h0);color:var(--t0)}
+  #legend li:nth-child(2){background:var(--h1);color:var(--t1)}
+  #legend li:nth-child(3){background:var(--h2);color:var(--t2)}
+  #legend li:nth-child(4){background:var(--h3);color:var(--t3)}
+  #legend li:nth-child(5){background:var(--h4);color:var(--t4)}
+  .cell>.badge{position:absolute;right:5%;top:5%;width:27%;height:27%;border:2px solid var(--paper);border-radius:50%;font-size:clamp(10px,2.8cqw,20px);z-index:3;pointer-events:none}
+
+  /* ---- board ---- */
+  main{container-type:size;display:grid;place-items:center}
+  /* As big as the room beside the panel allows, with 88px for the two names. */
+  #stage{width:min(100cqw,100cqh - 88px)}
+  .player{height:44px;padding-left:22px;display:flex;align-items:center;gap:10px;font-weight:700}
+  .player .face{width:28px;height:28px}
+  .player .tag{margin-left:auto;min-width:104px;padding:4px 10px;border-radius:4px;background:var(--card);text-align:center;opacity:.65}
+  .player .tag.on{background:var(--paper);color:var(--ink);opacity:1}
+  #board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template:22px repeat(5,minmax(0,1fr))/22px repeat(5,minmax(0,1fr));align-items:center;container-type:inline-size}
+  .edge{text-align:center;font-size:14px;font-weight:700;line-height:1}
+  .cell{position:relative;width:100%;height:100%;min-height:0;padding:0;border-radius:0;background:var(--h0);box-shadow:inset 0 0 0 1px var(--grid);cursor:default}
+  .cell[data-cell="0,0"]{border-top-left-radius:6px}.cell[data-cell="0,4"]{border-top-right-radius:6px}
+  .cell[data-cell="4,0"]{border-bottom-left-radius:6px}.cell[data-cell="4,4"]{border-bottom-right-radius:6px}
+  .cell:focus-visible{outline:3px dotted var(--paper);outline-offset:-8px;z-index:4}
+  .tier{position:absolute;border:1px solid var(--rim);border-radius:3px}
+  .t1{inset:6%;background:var(--h1)}.t2{inset:14%;background:var(--h2)}.t3{inset:22%;background:var(--h3)}
+  .dome{position:absolute;inset:14%;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:50%;background:var(--h4);color:var(--t4);font-size:clamp(10px,3cqw,22px);font-weight:800}
+  /* Sits just inside the outlines, so they never run through the number. */
+  .level{position:absolute;left:7%;top:7%;min-width:1.2em;padding:0 .2em;border-radius:5px;background:var(--num-bg);color:var(--num);font-size:clamp(13px,3.3cqw,25px);line-height:1.25;font-weight:800;z-index:2}
+  .worker{position:absolute;inset:24%;font-size:clamp(11px,3.1cqw,22px);transition:transform .1s}
+  .face{display:flex;align-items:center;justify-content:center;font-weight:800}
+  .human{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:50%}
+  .cpu{background:var(--ink);color:var(--paper);border:2px solid var(--paper);border-radius:4px}
+  .worker.lifted{transform:scale(1.12)}
+  .option,.back{cursor:pointer}
+  /* Where you can move: a see-through dot. Where you can build or place: an outline. */
+  .dot::after{content:"";position:absolute;inset:35%;border-radius:50%;background:var(--d0);z-index:1}
+  .dot.l1::after{background:var(--d1)}.dot.l2::after{background:var(--d2)}.dot.l3::after{background:var(--d3)}
+  .dot:hover::after{inset:29%}
+  .site::after{content:"";position:absolute;inset:2%;border:var(--stroke) solid var(--own);border-radius:13%;z-index:1}
+  .site:hover::after{background:var(--hover)}
+  /* Turns: an arrow for the move, dashes for the build. The computer's last turn and the
+     hint look alike apart from color. Arrows lie under the height numbers and never block
+     a click. Outlines that share a square sit inside one another. */
+  .cell{--stroke:clamp(3px,.8cqw,5px)}
+  .arrow{position:absolute;grid-area:2/2/-1/-1;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1;fill:var(--last);opacity:.8}
+  .arrow.best{fill:var(--best)}
+  .trail::before,.hint{content:"";position:absolute;inset:2%;border:var(--stroke) dashed var(--last);border-radius:13%;pointer-events:none;z-index:1}
+  .hint{border-color:var(--best)}
+  .site>.level{background:var(--num-bg-strong)}      /* two outlines can meet here */
+  .site.trail::before,.site>.hint,.trail>.hint{inset:8%}
+  .site.trail>.hint{inset:14%}
+  /* Where to place a worker: a round icon with a down arrow. */
+  .cell>.hint.place{inset:31%;padding:6%;border:0;border-radius:50%;background:var(--best);opacity:.85}
+  .hint svg{display:block;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* ---- Unified colors (see web/site.css) ----
+   Gray stone that gets lighter with every level, under a dome of your choice. Your workers are orange and the computer's are blue.
+   There is one set of colors here, so the menu for them is put away and the one for the domes takes its place. */
+[data-look=new] #colorsetting,:root:not([data-look=new]) #domesetting{display:none}
+:root[data-look=new][data-theme]{--h0:#3a4146;--h1:#626c74;--h2:#949da5;--h3:#d3d8dc;--h4:var(--u-block);--t0:#fff;--t1:#fff;--t2:#111;--t3:#111;--t4:var(--u-ink);
+  --best:#ffb35c;--last:#86b0ff;--own:#fff;--hover:#ffffff33;--grid:#ffffff2e;--rim:#0f121466;--num:#fff;--num-bg:#14181cb3;--num-bg-strong:#14181ce6;
+  --go:var(--u-you);--go-edge:var(--u-line);--bg:var(--u-page);--card:var(--u-card);--fg:var(--u-ink);--btn:var(--u-block);--btn-edge:var(--u-edge);--line:var(--u-line)}
+[data-look=new] .human{background:var(--u-you);color:var(--u-you-ink);border-color:#fff}
+[data-look=new] .cpu{background:var(--u-foe);color:#fff;border-color:#fff}
+[data-look=new] .worker{box-shadow:0 0 0 2px #14181c}
+/* The pinwheel: 5 blue and 5 orange blades, with white lines between them, --line-w wide,
+   and a white middle that the word sits on. */
+[data-look=new] .dome,[data-look=new] #legend li:last-child::before{--line-w:2px;--a:calc(50% - var(--line-w)/2);--b:calc(50% + var(--line-w)/2);--soft:.4px;
+  --blade:transparent calc(var(--a) - var(--soft)),#fff calc(var(--a) + var(--soft)),#fff calc(var(--b) - var(--soft)),transparent calc(var(--b) + var(--soft));
+  background:radial-gradient(closest-side,#fff calc(72% - .5px),transparent calc(72% + .5px)),linear-gradient(18deg,var(--blade)),linear-gradient(54deg,var(--blade)),linear-gradient(90deg,var(--blade)),linear-gradient(126deg,var(--blade)),linear-gradient(162deg,var(--blade)),
+    repeating-conic-gradient(var(--u-foe) 0 36deg,var(--u-you) 0 72deg)}
+[data-look=new] .dome{border-color:#fff;box-shadow:0 0 0 2px #14181c;color:#000;font-size:clamp(9px,2.55cqw,24px)}  /* edged like the workers */
+[data-look=new] #legend li:last-child::before{content:"";display:inline-block;width:15px;height:15px;margin-right:5px;border-radius:50%;--line-w:.6px;--soft:.2px;vertical-align:-2px}
+[data-look=new][data-dome=navy] .dome,[data-look=new][data-dome=navy] #legend li:last-child::before{background:#2c4f94;color:#fff}
+[data-look=new][data-dome=yellow] .dome,[data-look=new][data-dome=yellow] #legend li:last-child::before{background:#ffdd1f;color:#000}
+[data-look=new]:is([data-dome=navy],[data-dome=yellow]) .dome{font-size:clamp(10px,3cqw,28px)}  /* the whole dome is free for the word */
+/* The outlines get a dark edge, so they show on every level. Arrows are big enough without. */
+[data-look=new] .trail::before,[data-look=new] .site::after,[data-look=new] .hint:not(.place){filter:drop-shadow(0 0 1px #0f1214) drop-shadow(0 0 1px #0f1214)}
+[data-look=new] .arrow{opacity:1}
+[data-look=new] .dot::after{background:#fff;box-shadow:0 0 0 2px #14181c}
+[data-look=new] .cell>.badge{border-color:#fff}
+[data-look=new] .player .tag{opacity:1;color:var(--u-dim)}[data-look=new] .player .tag.on{background:var(--u-ink);color:var(--u-page)}

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-look="new">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Emporium</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<link rel="stylesheet" href="/site.css">
+<!-- Every game's colors and board. web/site.js switches on the one being played. -->
+{{styles}}
+</head>
+<body>
+<!-- One copy of web/game.html for each game. The one being played is moved into the page. -->
+{{templates}}
+<script src="/site.js"></script>
+{{scripts}}
+<script>openGame();</script>
+</body>
+</html>
